@@ -159,7 +159,7 @@
   font-size: clamp(2.8rem, 6.2vw, 5.2rem);
   font-weight: 750;
   line-height: 0.98;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
 }
 .line {
   display: block;
@@ -187,6 +187,16 @@
 .glitch {
   position: relative;
   display: inline-block;
+}
+/* Kana: a Japanese-first font stack and normal tracking (the Latin title is tight). */
+.glitch[lang='ja'] {
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP',
+    'Noto Sans CJK JP', 'Inter Variable', sans-serif;
+  letter-spacing: 0.02em;
+}
+.glitch[lang='ja']::before,
+.glitch[lang='ja']::after {
+  letter-spacing: 0.02em;
 }
 .glitch::before,
 .glitch::after {

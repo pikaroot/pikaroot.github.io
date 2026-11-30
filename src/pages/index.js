@@ -316,10 +316,9 @@ function Hero({stats, puzzle}) {
             <span className={styles.line}>
               <span className={styles.wordMask}>
                 <span className={styles.word} style={{'--i': 0}}>
-                  <span className={styles.glitch} data-text="Break">
-                    Break
-                  </span>{' '}
-                  it.
+                  <span className={styles.glitch} data-text="いらっしゃい" lang="ja">
+                    いらっしゃい
+                  </span>
                 </span>
               </span>
             </span>
@@ -327,7 +326,7 @@ function Hero({stats, puzzle}) {
               <span className={styles.underlined}>
                 <span className={styles.wordMask}>
                   <span className={clsx(styles.word, styles.accent)} style={{'--i': 1}}>
-                    Write it up.
+                    irasshaii~
                   </span>
                 </span>
                 <svg className={styles.scribble} viewBox="0 0 340 14" preserveAspectRatio="none" aria-hidden="true">
@@ -361,12 +360,8 @@ function Hero({stats, puzzle}) {
                 <Link to="/ctfs">writeups/</Link> <Link to="/blog">blog/</Link>{' '}
                 <Link to="/sudoku">sudoku/</Link> <Link to="/about">about.md</Link>
               </p>
-              <p className={styles.tl} style={{'--n': 13, '--d': 'calc(var(--intro) + 3s)'}}>
+              <p className={styles.tl} style={{'--d': 'calc(var(--intro) + 3s)'}}>
                 <span className={styles.ps}>$</span>
-                <span className={styles.cmd}>cat motto.txt</span>
-              </p>
-              <p className={styles.out} style={{'--d': 'calc(var(--intro) + 3.9s)'}}>
-                Everything I break, I try to write down.
                 <span className={styles.caret} aria-hidden="true" />
               </p>
             </div>
