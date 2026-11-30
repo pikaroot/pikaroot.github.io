@@ -175,6 +175,16 @@ function Intro() {
 /* Hero                                                               */
 /* ------------------------------------------------------------------ */
 
+// "irasshaii~" split under the kana it belongs to (the last い is the drawn-out greeting)
+const GREETING = [
+  ['い', 'i'],
+  ['ら', 'ra'],
+  ['っ', 's'],
+  ['し', 'sh'],
+  ['ゃ', 'a'],
+  ['い', 'ii~'],
+];
+
 // recon → root, drawn left to right like a route up a wall
 const ROUTE = 'M40 95 C 140 95, 200 40, 300 40 S 460 88, 560 88 S 740 30, 840 30 S 1060 72, 1160 72';
 const NODES = [
@@ -312,22 +322,18 @@ function Hero({stats, puzzle}) {
       <div className={styles.heroGlow} aria-hidden="true" />
       <div className={styles.heroInner}>
         <div>
-          <Heading as="h1" className={styles.title}>
-            <span className={styles.line}>
-              <span className={styles.wordMask}>
-                <span className={styles.word} style={{'--i': 0}}>
-                  <span className={styles.glitch} data-text="いらっしゃい" lang="ja">
-                    いらっしゃい
-                  </span>
-                </span>
-              </span>
-            </span>
-            <span className={styles.line}>
+          <Heading as="h1" className={styles.title} aria-label="いらっしゃい (irasshaii)">
+            <span className={styles.line} aria-hidden="true">
               <span className={styles.underlined}>
                 <span className={styles.wordMask}>
-                  <span className={clsx(styles.word, styles.accent)} style={{'--i': 1}}>
-                    irasshaii~
-                  </span>
+                  {GREETING.map(([kana, roma], i) => (
+                    <span key={i} className={styles.word} style={{'--i': i * 0.5}}>
+                      <span className={styles.glitch} data-text={kana} lang="ja">
+                        {kana}
+                      </span>
+                      <span className={styles.roma}>{roma}</span>
+                    </span>
+                  ))}
                 </span>
                 <svg className={styles.scribble} viewBox="0 0 340 14" preserveAspectRatio="none" aria-hidden="true">
                   <path d="M3 9 C 60 2, 110 12, 170 6 S 280 10, 337 4" pathLength="1" />

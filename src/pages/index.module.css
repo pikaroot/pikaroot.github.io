@@ -155,8 +155,8 @@
 /* Title: two big lines. "Break" glitches now and then, the second line is the accent
    with a hand-drawn underline. */
 .title {
-  margin: 0 0 1.3rem;
-  font-size: clamp(2.8rem, 6.2vw, 5.2rem);
+  margin: 0 0 1.9rem;
+  font-size: clamp(2.6rem, 6.2vw, 5rem);
   font-weight: 750;
   line-height: 0.98;
   letter-spacing: -0.03em;
@@ -166,13 +166,16 @@
 }
 .wordMask {
   display: inline-block;
+  white-space: nowrap;
   overflow: hidden;
   vertical-align: bottom;
   padding: 0.04em 0.06em 0.12em 0;
   margin-bottom: -0.12em;
 }
 .word {
-  display: inline-block;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
   animation: word-rise 0.9s var(--ease-out) calc(var(--intro) + 0.15s + var(--i) * 0.14s) both;
 }
 @keyframes word-rise {
@@ -232,37 +235,27 @@
   96% { opacity: 0; }
 }
 
+/* The romaji under each kana: small, grey, in the command-line font */
+.roma {
+  margin-top: 0.22em;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.2em;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--ctp-subtext0);
+}
+
 .underlined {
   position: relative;
   display: inline-block;
 }
-.accent {
-  background: linear-gradient(
-    100deg,
-    var(--accent) 0%,
-    color-mix(in srgb, var(--accent) 50%, #3fb8ec) 50%,
-    var(--accent) 100%
-  );
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  animation:
-    word-rise 0.9s var(--ease-out) calc(var(--intro) + 0.15s + var(--i) * 0.14s) both,
-    shimmer 7s linear calc(var(--intro) + 1.2s) infinite;
-}
-@keyframes shimmer {
-  to {
-    background-position: -220% 0;
-  }
-}
 .scribble {
   position: absolute;
   left: 0;
-  bottom: -0.02em;
+  bottom: -0.2em;
   width: 100%;
-  height: 0.2em;
+  height: 0.16em;
   overflow: visible;
   pointer-events: none;
 }
@@ -1451,6 +1444,9 @@
 }
 
 @media screen and (max-width: 600px) {
+  .title {
+    font-size: 13vw;
+  }
   /* The route's labels get too small to read on phones */
   .routeWrap {
     display: none;
@@ -1519,7 +1515,6 @@
     display: none;
   }
   .word,
-  .accent,
   .glitch::before,
   .glitch::after,
   .scribble path,
@@ -1556,9 +1551,6 @@
   }
   .scribble path {
     stroke-dashoffset: 0;
-  }
-  .accent {
-    background-size: 100% 100%;
   }
   .peeks,
   .peekCard {
