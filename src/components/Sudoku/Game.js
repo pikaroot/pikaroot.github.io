@@ -9,7 +9,7 @@ import {
   msUntilMalaysiaMidnight,
 } from '../../lib/sudoku';
 import {generateKiller} from '../../lib/killer';
-import {ordinal, reportSolve} from '../../lib/solveCounter';
+import {reportSolve} from '../../lib/solveCounter';
 import Cell from './Cell';
 import Settings, {DEFAULT_PREFS} from './Settings';
 import styles from './styles.module.css';
@@ -181,8 +181,7 @@ function SolvedDialog({time, label, solveStats, onClose}) {
         </p>
         {solveStats && (
           <p className={styles.dialogText}>
-            🏅 You're the <strong>{ordinal(solveStats.rank)}</strong> person to solve it today
-            {solveStats.total > solveStats.rank && <> ({solveStats.total} solvers so far)</>}.
+            🏅 Solve count: <strong>{solveStats.total}</strong>
           </p>
         )}
         <p className={styles.hint}>New puzzles arrive at 12:00am Malaysia Time.</p>
@@ -459,10 +458,17 @@ function Board({game, dateKey, variant, prefs, setPref, resetPrefs}) {
     return counts;
   }, [values]);
 
-  const onSelect = useCallback((i) => {
-    setSelected(i);
-    gridRef.current?.focus();
-  }, []);
+  // Clicking the board goes back to playing: fold the Settings panel away so the page
+  // stays short enough that nothing (e.g. the solved dialog) needs scrolling.
+  const settingsOpen = prefs.settingsOpen;
+  const onSelect = useCallback(
+    (i) => {
+      setSelected(i);
+      gridRef.current?.focus();
+      if (settingsOpen) setPref('settingsOpen', false);
+    },
+    [settingsOpen, setPref],
+  );
 
   const canEdit = selected !== null && !game.puzzle[selected] && !revealed && !paused;
 
