@@ -1,4 +1,4 @@
-import React, {useEffect, useLayoutEffect, useMemo, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
@@ -175,13 +175,6 @@ function Intro() {
 /* Hero                                                               */
 /* ------------------------------------------------------------------ */
 
-const TITLE = [
-  ['From'],
-  ['recon'],
-  ['to'],
-  ['root.', true],
-];
-
 // recon → root, drawn left to right like a route up a wall
 const ROUTE = 'M40 95 C 140 95, 200 40, 300 40 S 460 88, 560 88 S 740 30, 840 30 S 1060 72, 1160 72';
 const NODES = [
@@ -214,33 +207,171 @@ function AttackPath() {
   );
 }
 
+const ICON_FLAG = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M6 21V3 M6 4h12l-3 4.5L18 13H6" />
+  </svg>
+);
+const ICON_POST = (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M7 3h8l4 4v14H7z M15 3v4h4 M10 12h6 M10 16h6" />
+  </svg>
+);
+
+// The "what's new" panel: three glass tiles that float, lean toward the pointer and
+// glow along their edges. Each tile is a link to the latest writeup, today's sudoku
+// and the latest post.
+function Showcase({writeup, post, puzzle}) {
+  const countdown = useCountdown();
+  const ref = useRef(null);
+
+  const onMove = (e) => {
+    const el = ref.current;
+    if (!el || e.pointerType !== 'mouse') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty('--ry', `${(x * 9).toFixed(2)}deg`);
+    el.style.setProperty('--rx', `${(-y * 7).toFixed(2)}deg`);
+    el.style.setProperty('--mx', `${((x + 0.5) * 100).toFixed(1)}%`);
+    el.style.setProperty('--my', `${((y + 0.5) * 100).toFixed(1)}%`);
+  };
+  const onLeave = () => {
+    const el = ref.current;
+    if (!el) return;
+    ['--rx', '--ry', '--mx', '--my'].forEach((k) => el.style.removeProperty(k));
+  };
+
+  return (
+    <div className={styles.showcase} ref={ref} onPointerMove={onMove} onPointerLeave={onLeave}>
+      <p className={styles.showHead}>
+        <span className={styles.live} aria-hidden="true" />
+        tail -f ~/latest
+      </p>
+      <div className={styles.peeks}>
+        {writeup && (
+          <Link to={writeup.permalink} className={clsx(styles.peek, styles.peek1)} style={{'--k': 0}}>
+            <span className={styles.peekCard}>
+              <span className={styles.peekIcon}>{ICON_FLAG}</span>
+              <span className={styles.peekBody}>
+                <span className={styles.peekTop}>
+                  <span className={styles.chip}>latest writeup</span>
+                  <span className={styles.peekEvent}>{writeup.event}</span>
+                </span>
+                <span className={styles.peekTitle}>{writeup.title}</span>
+                <span className={styles.peekFoot}>
+                  <time dateTime={writeup.date}>{formatDate(writeup.date)}</time>
+                  <Tags tags={writeup.tags} max={2} />
+                </span>
+              </span>
+            </span>
+          </Link>
+        )}
+        <Link to="/sudoku" className={clsx(styles.peek, styles.peek2)} style={{'--k': 1}}>
+          <span className={styles.peekCard}>
+            <MiniBoard puzzle={puzzle} className={styles.peekBoard} />
+            <span className={styles.peekBody}>
+              <span className={styles.peekTop}>
+                <span className={styles.chip}>daily sudoku</span>
+              </span>
+              <span className={styles.peekTitle}>Today&apos;s puzzle is up</span>
+              <span className={styles.peekFoot}>
+                <span>
+                  next in <strong className={styles.peekClock}>{countdown}</strong>
+                </span>
+              </span>
+            </span>
+          </span>
+        </Link>
+        {post && (
+          <Link to={post.permalink} className={clsx(styles.peek, styles.peek3)} style={{'--k': 2}}>
+            <span className={styles.peekCard}>
+              <span className={styles.peekIcon}>{ICON_POST}</span>
+              <span className={styles.peekBody}>
+                <span className={styles.peekTop}>
+                  <span className={styles.chip}>latest post</span>
+                </span>
+                <span className={styles.peekTitle}>{post.title}</span>
+                <span className={styles.peekFoot}>
+                  <time dateTime={post.date}>{formatDate(post.date)}</time>
+                  <span>{post.readingTime} min read</span>
+                </span>
+              </span>
+            </span>
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Hero({stats, puzzle}) {
-  const latestWriteup = stats.writeups[0];
-  const latestPost = stats.posts[0];
   return (
     <header className={styles.hero}>
       <div className={styles.heroGlow} aria-hidden="true" />
       <div className={styles.heroInner}>
         <div>
-          <p className={styles.kicker}>
-            <span className={styles.prompt}>~/pikaroot</span> ${' '}
-            <span className={styles.typed}>cat README.md</span>
-          </p>
           <Heading as="h1" className={styles.title}>
-            {TITLE.map(([word, accent], i) => (
-              <React.Fragment key={word}>
+            <span className={styles.line}>
+              <span className={styles.wordMask}>
+                <span className={styles.word} style={{'--i': 0}}>
+                  <span className={styles.glitch} data-text="Break">
+                    Break
+                  </span>{' '}
+                  it.
+                </span>
+              </span>
+            </span>
+            <span className={styles.line}>
+              <span className={styles.underlined}>
                 <span className={styles.wordMask}>
-                  <span className={clsx(styles.word, accent && styles.accent)} style={{'--i': i}}>
-                    {word}
+                  <span className={clsx(styles.word, styles.accent)} style={{'--i': 1}}>
+                    Write it up.
                   </span>
-                </span>{' '}
-              </React.Fragment>
-            ))}
+                </span>
+                <svg className={styles.scribble} viewBox="0 0 340 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M3 9 C 60 2, 110 12, 170 6 S 280 10, 337 4" pathLength="1" />
+                </svg>
+              </span>
+            </span>
           </Heading>
-          <p className={styles.lead}>
-            CTF writeups, security notes and a daily sudoku, kept by a penetration tester and
-            CTF player from Malaysia. Everything I break, I try to write down.
-          </p>
+
+          {/* The description, as a little terminal session. Real text, typed in by CSS. */}
+          <div className={styles.term} role="group" aria-label="About pikaroot">
+            <div className={styles.termBar} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <span>pikaroot@home: ~</span>
+            </div>
+            <div className={styles.termBody}>
+              <p className={styles.tl} style={{'--n': 6, '--d': 'calc(var(--intro) + 0.9s)'}}>
+                <span className={styles.ps}>$</span>
+                <span className={styles.cmd}>whoami</span>
+              </p>
+              <p className={styles.out} style={{'--d': 'calc(var(--intro) + 1.4s)'}}>
+                penetration tester · CTF player · Malaysia
+              </p>
+              <p className={styles.tl} style={{'--n': 9, '--d': 'calc(var(--intro) + 1.9s)'}}>
+                <span className={styles.ps}>$</span>
+                <span className={styles.cmd}>ls notes/</span>
+              </p>
+              <p className={clsx(styles.out, styles.links)} style={{'--d': 'calc(var(--intro) + 2.5s)'}}>
+                <Link to="/ctfs">writeups/</Link> <Link to="/blog">blog/</Link>{' '}
+                <Link to="/sudoku">sudoku/</Link> <Link to="/about">about.md</Link>
+              </p>
+              <p className={styles.tl} style={{'--n': 13, '--d': 'calc(var(--intro) + 3s)'}}>
+                <span className={styles.ps}>$</span>
+                <span className={styles.cmd}>cat motto.txt</span>
+              </p>
+              <p className={styles.out} style={{'--d': 'calc(var(--intro) + 3.9s)'}}>
+                Everything I break, I try to write down.
+                <span className={styles.caret} aria-hidden="true" />
+              </p>
+            </div>
+          </div>
+
           <div className={styles.ctas}>
             <Link className={styles.ctaPrimary} to="/ctfs">
               Browse writeups →
@@ -254,34 +385,7 @@ function Hero({stats, puzzle}) {
           </div>
         </div>
 
-        {/* A fanned deck of "what's new" cards; spreads out on hover */}
-        <div className={styles.deck}>
-          {latestPost && (
-            <Link to={latestPost.permalink} className={clsx(styles.card, styles.cardBack)}>
-              <span className={styles.cardKind}>Latest post</span>
-              <span className={styles.cardTitle}>{latestPost.title}</span>
-              <span className={styles.cardMeta}>
-                {formatDate(latestPost.date)} · {latestPost.readingTime} min read
-              </span>
-              <span className={styles.cardDesc}>{latestPost.description}</span>
-            </Link>
-          )}
-          <Link to="/sudoku" className={clsx(styles.card, styles.cardMid)}>
-            <span className={styles.cardKind}>Today&apos;s sudoku</span>
-            <MiniBoard puzzle={puzzle} />
-            <span className={styles.cardMeta}>Easy · Medium · Hard · Killer</span>
-          </Link>
-          {latestWriteup && (
-            <Link to={latestWriteup.permalink} className={clsx(styles.card, styles.cardFront)}>
-              <span className={styles.cardKind}>Latest writeup</span>
-              <span className={styles.cardEvent}>{latestWriteup.event}</span>
-              <span className={styles.cardTitle}>{latestWriteup.title}</span>
-              <span className={styles.cardMeta}>{formatDate(latestWriteup.date)}</span>
-              <span className={styles.cardDesc}>{latestWriteup.description}</span>
-              <Tags tags={latestWriteup.tags} />
-            </Link>
-          )}
-        </div>
+        <Showcase writeup={stats.writeups[0]} post={stats.posts[0]} puzzle={puzzle} />
       </div>
 
       <div className={styles.routeWrap}>
