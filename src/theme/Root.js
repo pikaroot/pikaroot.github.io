@@ -1,12 +1,12 @@
 import React from 'react';
-import Dino from '@site/src/components/Dino';
+import Mascot from '@site/src/components/Mascot';
 
-// Docusaurus wraps the whole app in <Root>: the dino lives here so it shows on every page.
+// Docusaurus wraps the whole app in <Root>: the mascot lives here so it shows on every page.
 export default function Root({children}) {
   return (
     <>
       {children}
-      <Dino />
+      <Mascot />
     </>
   );
 }
