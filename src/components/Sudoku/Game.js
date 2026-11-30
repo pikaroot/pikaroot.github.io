@@ -9,7 +9,7 @@ import {
   msUntilMalaysiaMidnight,
 } from '../../lib/sudoku';
 import {generateKiller} from '../../lib/killer';
-import {reportSolve} from '../../lib/solveCounter';
+import {fetchSolveCount, reportSolve} from '../../lib/solveCounter';
 import Cell from './Cell';
 import Settings, {DEFAULT_PREFS} from './Settings';
 import styles from './styles.module.css';
@@ -43,6 +43,7 @@ const blank = () => ({
   entries: new Array(81).fill(0),
   notes: new Array(81).fill(0),
   elapsed: 0,
+  peeked: false, // "Show solution" was used on this puzzle: it can no longer count as a solve
 });
 const BLANK = blank();
 
@@ -76,7 +77,7 @@ function loadProgress(dateKey, variant, id) {
     const raw = window.localStorage.getItem(progressKey(dateKey, variant, id));
     const p = raw ? JSON.parse(raw) : null;
     if (p && p.entries?.length === 81 && p.notes?.length === 81) {
-      return {entries: p.entries, notes: p.notes, elapsed: Number(p.elapsed) || 0};
+      return {entries: p.entries, notes: p.notes, elapsed: Number(p.elapsed) || 0, peeked: !!p.peeked};
     }
   } catch (e) {
     // fall through
@@ -88,7 +89,7 @@ function saveProgress(dateKey, variant, id, p) {
   try {
     window.localStorage.setItem(
       progressKey(dateKey, variant, id),
-      JSON.stringify({entries: p.entries, notes: p.notes, elapsed: p.elapsed}),
+      JSON.stringify({entries: p.entries, notes: p.notes, elapsed: p.elapsed, peeked: p.peeked}),
     );
   } catch (e) {
     // ignore
@@ -151,7 +152,7 @@ function Countdown() {
   );
 }
 
-function SolvedDialog({time, label, solveStats, onClose}) {
+function SolvedDialog({time, label, solveStats, peeked, onClose}) {
   const closeRef = useRef(null);
   useEffect(() => {
     closeRef.current?.focus();
@@ -179,10 +180,14 @@ function SolvedDialog({time, label, solveStats, onClose}) {
         <p className={styles.dialogText}>
           You finished today's {label} puzzle in <strong>{time}</strong>.
         </p>
-        {solveStats && (
-          <p className={styles.dialogText}>
-            🏅 Solve count: <strong>{solveStats.total}</strong>
-          </p>
+        {peeked ? (
+          <p className={styles.dialogText}>Not counted: the solution was shown.</p>
+        ) : (
+          solveStats && (
+            <p className={styles.dialogText}>
+              🏅 Solve count: <strong>{solveStats.total}</strong>
+            </p>
+          )
         )}
         <p className={styles.hint}>New puzzles arrive at 12:00am Malaysia Time.</p>
         <button ref={closeRef} className="button button--primary" onClick={onClose}>
@@ -334,19 +339,37 @@ function Board({game, dateKey, variant, prefs, setPref, resetPrefs}) {
   );
 
   // Pop up once when the puzzle becomes solved (not when reopening a solved one).
+  const peeked = progress.peeked;
   const wasSolved = useRef(solved);
   useEffect(() => {
-    if (solved && !wasSolved.current) {
-      setShowCongrats(true);
-      // Count the solve; the dialog adds "you're the n-th solver" when the answer arrives.
-      if (!revealed) {
-        reportSolve({date: dateKey, variant, seconds: progressRef.current.elapsed}).then(
-          (stats) => stats && setSolveStats(stats),
-        );
-      }
-    }
+    if (solved && !wasSolved.current) setShowCongrats(true);
     wasSolved.current = solved;
-  }, [solved, revealed, dateKey, variant]);
+  }, [solved]);
+
+  // The solve count. Only a puzzle finished without ever using "Show solution" counts.
+  // The server counts each person once per puzzle, so asking again (a reload of a solved
+  // board, a retry after a failed request) just returns the same answer.
+  useEffect(() => {
+    if (!solved || peeked) {
+      setSolveStats(null);
+      return undefined;
+    }
+    let live = true;
+    (async () => {
+      const stats = await reportSolve({date: dateKey, variant, seconds: progressRef.current.elapsed});
+      if (!live) return;
+      if (stats) {
+        setSolveStats(stats);
+        return;
+      }
+      // Not recorded (Do Not Track, offline...): still show how many have solved it.
+      const total = await fetchSolveCount({date: dateKey, variant});
+      if (live && total !== null) setSolveStats({total});
+    })();
+    return () => {
+      live = false;
+    };
+  }, [solved, peeked, dateKey, variant]);
   const closeCongrats = useCallback(() => {
     setShowCongrats(false);
     gridRef.current?.focus();
@@ -563,8 +586,9 @@ function Board({game, dateKey, variant, prefs, setPref, resetPrefs}) {
     if (p.entries.some(Boolean) || p.notes.some(Boolean)) {
       pushHistory({entries: p.entries, notes: p.notes, elapsed: p.elapsed});
     }
-    progressRef.current = blank();
-    setProgress(blank());
+    const fresh = {...blank(), peeked: p.peeked};
+    progressRef.current = fresh;
+    setProgress(fresh);
     setShowMistakes(false);
     setRevealed(false);
   };
@@ -683,6 +707,7 @@ function Board({game, dateKey, variant, prefs, setPref, resetPrefs}) {
             onClick={() => {
               setRevealed(true);
               setShowMistakes(false);
+              setProgress((p) => ({...p, peeked: p.peeked || !solved})); // peeking after solving it yourself changes nothing
             }}>
             Show solution
           </button>
@@ -697,8 +722,13 @@ function Board({game, dateKey, variant, prefs, setPref, resetPrefs}) {
         <div className={styles.info}>
           <div className={styles.infoTitle}>{killer ? 'Daily killer' : `Daily ${prefs.difficulty}`}</div>
           <div className={styles.infoDate}>{dateKey} · Malaysia Time</div>
-          {solved && !revealed && (
+          {solved && !peeked && (
             <div className={styles.solved}>✅ Solved in {formatTime(progress.elapsed)}</div>
+          )}
+          {solved && !peeked && solveStats && (
+            <div className={styles.solved}>
+              🏅 Solve count: <strong>{solveStats.total}</strong>
+            </div>
           )}
           <div className={styles.timerRow}>
             {prefs.showTimer && (
@@ -743,6 +773,7 @@ function Board({game, dateKey, variant, prefs, setPref, resetPrefs}) {
           time={formatTime(progress.elapsed)}
           label={killer ? 'killer' : prefs.difficulty}
           solveStats={solveStats}
+          peeked={peeked}
           onClose={closeCongrats}
         />
       )}

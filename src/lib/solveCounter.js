@@ -29,6 +29,23 @@ export async function reportSolve({date, variant, seconds}) {
   }
 }
 
+// How many people have solved this puzzle so far (read-only; records nothing).
+// Returns the count, or null when not on the live site or the homelab can't be reached.
+export async function fetchSolveCount({date, variant}) {
+  if (!SITE_HOSTS.includes(window.location.hostname)) return null;
+  try {
+    const res = await fetch(`${API}/sudoku/stats?date=${encodeURIComponent(date)}`, {
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+    });
+    if (!res.ok) return null;
+    const n = (await res.json()).counts?.[variant];
+    return Number.isInteger(n) ? n : null;
+  } catch {
+    return null;
+  }
+}
+
 /** 1 -> "1st", 2 -> "2nd", 11 -> "11th", 23 -> "23rd" */
 export function ordinal(n) {
   const s = ['th', 'st', 'nd', 'rd'];
