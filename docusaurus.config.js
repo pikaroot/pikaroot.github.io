@@ -175,6 +175,7 @@ const config = {
           {to: '/blog', label: 'Blog', position: 'left'},
           {to: '/sudoku', label: 'Sudoku', position: 'left'},
           ...(kevlarUrl ? [{href: kevlarUrl, label: 'KEVlar', position: 'left'}] : []),
+          {href: 'https://battle.pikaroot.com', label: 'Battleship', position: 'left'},
           {to: '/about', label: 'About', position: 'right'},
           {
             href: 'https://github.com/pikaroot',
