@@ -4,8 +4,6 @@
 // Optional `live`: URL of a running instance — adds an "Open live app" link.
 export const KEVLAR_URL = 'https://kevlar.pikaroot.com';
 
-export const BATTLE_URL = 'https://battle.pikaroot.com';
-
 const projects = [
   {
     name: 'KEVlar',
@@ -37,19 +35,6 @@ const projects = [
     forks: 2,
     topics: ['hash-cracker', 'password-cracker', 'cryptography', 'python3'],
     featured: true,
-  },
-  {
-    name: 'Battleship',
-    // Not on GitHub yet: no `url`, so the card links to the live game only.
-    host: 'battle.pikaroot.com',
-    live: BATTLE_URL,
-    description:
-      'Multiplayer naval warfare in the browser. Duel a friend with a 4-letter room code or skirmish against an AI. The server is authoritative, so the enemy fleet stays hidden until the game is over.',
-    language: 'JavaScript',
-    languageColor: '#f1e05a',
-    license: 'MIT',
-    since: 2026,
-    topics: ['websockets', 'multiplayer', 'game', 'nodejs'],
   },
 ];
 
