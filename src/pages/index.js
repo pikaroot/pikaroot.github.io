@@ -693,7 +693,7 @@ export default function Home() {
   const puzzle = useTodaysPuzzle();
   return (
     <Layout
-      title="Offensive security notes"
+      title="Lobby"
       description="CTF writeups, security notes and a daily sudoku by pikaroot.">
       <Intro />
       <main className={styles.page}>
