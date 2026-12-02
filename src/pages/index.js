@@ -688,6 +688,23 @@ function Topics({stats}) {
   );
 }
 
+function Coffee() {
+  return (
+    <section className={clsx(styles.section, styles.coffeeSection)}>
+      <Reveal>
+        <a className={styles.coffee} href="https://buymeacoffee.com/pikaroot" target="_blank" rel="noopener noreferrer">
+          <span className={styles.coffeeIcon} aria-hidden="true">☕</span>
+          <span className={styles.coffeeText}>
+            <strong>Buy me a coffee</strong>
+            <small>Enjoying the notes? Support pikaroot.</small>
+          </span>
+          <span className={styles.coffeeGo} aria-hidden="true">↗</span>
+        </a>
+      </Reveal>
+    </section>
+  );
+}
+
 export default function Home() {
   const stats = useSiteStats();
   const puzzle = useTodaysPuzzle();
@@ -704,6 +721,7 @@ export default function Home() {
         <Quote />
         <Feed stats={stats} />
         <Topics stats={stats} />
+        <Coffee />
       </main>
     </Layout>
   );

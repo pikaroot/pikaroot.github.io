@@ -1560,3 +1560,47 @@
     background-attachment: scroll;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Support card                                                       */
+/* ------------------------------------------------------------------ */
+
+.coffeeSection {
+  padding-top: 2.5rem;
+}
+.coffee {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 12px 18px;
+  color: var(--ifm-font-color-base);
+  background: var(--ifm-background-surface-color);
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 14px;
+  transition: border-color 0.2s;
+}
+.coffee:hover,
+.coffee:focus-visible {
+  color: var(--ifm-font-color-base);
+  text-decoration: none;
+  border-color: var(--ifm-color-primary);
+}
+.coffeeIcon {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.coffeeText {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+.coffeeText small {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.8rem;
+}
+.coffeeGo {
+  color: var(--ifm-color-primary);
+  font-family: var(--ifm-font-family-monospace);
+}
