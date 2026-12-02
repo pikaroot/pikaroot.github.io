@@ -564,13 +564,13 @@ function Projects() {
   return (
     <section className={styles.section}>
       <SectionHead kicker="02 · ~/projects" title="Things I've built">
-        Open-source tools from my offensive security work.
+        Open-source tools from my security work, plus a few games for fun.
       </SectionHead>
       <div className={styles.projectGrid}>
         {projects.map((p, i) => (
           <Reveal
             as="article"
-            key={p.repo}
+            key={p.repo || p.name}
             variant="up"
             delay={i * 100}
             className={clsx(styles.project, p.featured && styles.projectFeatured)}>
@@ -580,10 +580,10 @@ function Projects() {
                 <i />
                 <i />
               </span>
-              <span className={styles.projectRepo}>{p.repo}</span>
+              <span className={styles.projectRepo}>{p.repo || p.host}</span>
             </div>
             <div className={styles.projectBody}>
-              <Link to={p.url} className={styles.projectName}>
+              <Link to={p.url || p.live} className={styles.projectName}>
                 {p.name}
                 <span className={styles.projectExt} aria-hidden="true">
                   ↗
@@ -623,9 +623,11 @@ function Projects() {
                   Open live app →
                 </Link>
               )}
-              <Link to={p.url} className={styles.projectGo}>
-                View on GitHub →
-              </Link>
+              {p.url && (
+                <Link to={p.url} className={styles.projectGo}>
+                  View on GitHub →
+                </Link>
+              )}
             </div>
           </Reveal>
         ))}
