@@ -1,5 +1,16 @@
 .wrap {
   width: clamp(2.25rem, calc(14vw - 0.75rem), 6.75rem);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.wrap:focus-visible {
+  outline: 2px dashed var(--accent);
+  outline-offset: 6px;
 }
 .stone {
   animation: appear 1s ease calc(var(--intro, 0s) + 0.9s) both;
@@ -7,6 +18,11 @@
   width: 100%;
   height: auto;
   overflow: visible;
+  pointer-events: none; /* effects spill far outside: only the button itself takes clicks */
+  transition: transform 0.25s ease;
+}
+.wrap:hover .stone {
+  transform: scale(1.07);
 }
 /* green is the default accent (no attribute on <html>) */
 :global(html:not([data-accent])) .nature,
@@ -17,15 +33,16 @@
 }
 
 .float {
-  animation: float 5.5s ease-in-out infinite;
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--glow) 55%, transparent));
+  animation:
+    float 4.6s ease-in-out infinite,
+    aura 2.8s ease-in-out infinite;
 }
 .shadowDisc {
   fill: #000;
   opacity: 0.16;
   transform-box: fill-box;
   transform-origin: center;
-  animation: ground 5.5s ease-in-out infinite;
+  animation: ground 4.6s ease-in-out infinite;
 }
 :global(html[data-theme='dark']) .shadowDisc {
   opacity: 0.5;
@@ -60,8 +77,12 @@
   to { opacity: 1; transform: none; }
 }
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-9px); }
+  0%, 100% { transform: translateY(2px); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes aura {
+  0%, 100% { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--glow) 55%, transparent)) drop-shadow(0 0 10px color-mix(in srgb, var(--glow) 25%, transparent)); }
+  50% { filter: drop-shadow(0 0 8px var(--glow)) drop-shadow(0 0 22px color-mix(in srgb, var(--glow) 70%, transparent)); }
 }
 @keyframes ground {
   0%, 100% { transform: scale(1); }
@@ -69,7 +90,7 @@
 }
 @keyframes breathe {
   0%, 100% { transform: scale(0.94); opacity: 0.8; }
-  50% { transform: scale(1.07); opacity: 1; }
+  50% { transform: scale(1.16); opacity: 1; }
 }
 @keyframes shimmer {
   0%, 100% { opacity: 0.55; }
@@ -94,7 +115,123 @@
   50% { transform: translate(-7px, -11px) scale(1.35); opacity: 0.85; }
 }
 
+/* ---------------- releasing the power (about two seconds) ---------------- */
+.casting .halo {
+  animation: surge 2.2s ease-out both;
+}
+.spin {
+  transform-origin: 60px 66px;
+  animation: spin 1.5s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+.shock {
+  transform-origin: 60px 66px;
+  animation: shock 1.1s ease-out both;
+}
+.whirl { animation: whirlpool 2.2s cubic-bezier(0.2, 0.6, 0.4, 1) both; }
+.current { stroke-dasharray: 0.45 1; animation: current 1s linear 2 both; }
+.flare { animation: flare 2.2s ease-out both; }
+.vines { animation: vines 2.2s ease-out both; }
+.vortex { animation: vortex 2.2s ease-in-out both; }
+.voidDisc { animation: swallow 2.2s ease-in-out both; }
+.swirl { animation: turn 2.2s ease-out both; }
+.fling { animation: fling 1.5s cubic-bezier(0.15, 0.7, 0.4, 1) both; }
+.flingSlow { animation: flingSlow 1.9s ease-out 0.15s both; }
+.pull { animation: pull 1.6s cubic-bezier(0.5, 0, 0.8, 0.5) both; }
+
+/* a coin-like turn: twice around the vertical axis, with a little pop */
+@keyframes spin {
+  0% { transform: scale(1, 1); }
+  12% { transform: scale(0, 1.12); }
+  24% { transform: scale(-1.18, 1.18); }
+  36% { transform: scale(0, 1.2); }
+  50% { transform: scale(1.22, 1.22); }
+  62% { transform: scale(0, 1.14); }
+  74% { transform: scale(-1.08, 1.08); }
+  86% { transform: scale(0, 1.04); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes surge {
+  0% { transform: scale(0.9); opacity: 0.8; }
+  20% { transform: scale(1.75); opacity: 1; }
+  70% { transform: scale(1.5); opacity: 1; }
+  100% { transform: scale(0.94); opacity: 0.8; }
+}
+@keyframes shock {
+  0% { transform: scale(0.5); opacity: 1; stroke-width: 7px; }
+  100% { transform: scale(2.1); opacity: 0; stroke-width: 0.5px; }
+}
+@keyframes whirlpool {
+  0% { transform: rotate(0deg) scale(0.2); opacity: 0; }
+  18% { opacity: 0.95; }
+  75% { opacity: 0.85; }
+  100% { transform: rotate(-900deg) scale(1.25); opacity: 0; }
+}
+@keyframes current {
+  0% { stroke-dashoffset: 0.45; opacity: 0; }
+  30%, 70% { opacity: 1; }
+  100% { stroke-dashoffset: -1; opacity: 0; }
+}
+@keyframes flare {
+  0% { transform: rotate(0deg) scale(0.3); opacity: 0; }
+  18% { transform: rotate(35deg) scale(1.12); opacity: 1; }
+  45% { transform: rotate(80deg) scale(0.92); opacity: 0.9; }
+  65% { transform: rotate(115deg) scale(1.15); opacity: 0.9; }
+  100% { transform: rotate(175deg) scale(0.6); opacity: 0; }
+}
+@keyframes vines {
+  0% { transform: rotate(0deg) scale(0.3); opacity: 0; }
+  25% { opacity: 0.95; }
+  100% { transform: rotate(260deg) scale(1.2); opacity: 0; }
+}
+@keyframes vortex {
+  0% { transform: rotate(0deg) scale(1.5); opacity: 0; }
+  25% { opacity: 1; }
+  75% { opacity: 0.9; }
+  100% { transform: rotate(-620deg) scale(0.35); opacity: 0; }
+}
+@keyframes swallow {
+  0% { transform: scale(0.2); opacity: 0; }
+  30%, 70% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(0.4); opacity: 0; }
+}
+@keyframes turn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(200deg); }
+}
+@keyframes fling {
+  0% { transform: translateX(24px) scale(0.4); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateX(96px) scale(1.25); opacity: 0; }
+}
+@keyframes flingSlow {
+  0% { transform: translateX(34px) rotate(0deg); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateX(74px) rotate(260deg) scale(1.5); opacity: 0; }
+}
+@keyframes pull {
+  0% { transform: translateX(100px) scale(1.6); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateX(18px) scale(0.3); opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* no movement: a click just brightens the stone for a moment */
+  .stone .spin,
+  .stone .halo,
+  .stone .float { animation: none; }
+  .casting .halo { transform: scale(1.5); }
+  .shock,
+  .whirl,
+  .current,
+  .flare,
+  .vines,
+  .vortex,
+  .voidDisc,
+  .swirl,
+  .fling,
+  .flingSlow,
+  .pull { display: none; }
+
   .stone,
   .float,
   .shadowDisc,

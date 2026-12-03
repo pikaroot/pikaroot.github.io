@@ -163,6 +163,7 @@
 /* floats in the free space right of the greeting; absolute, so it never pushes the layout */
 .titleStone {
   position: absolute;
+  z-index: 3;
   top: 50%;
   left: 100%;
   margin-left: clamp(0.15rem, 1.2vw, 1rem);

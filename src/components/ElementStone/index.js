@@ -1,10 +1,11 @@
-import React from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import clsx from 'clsx';
 import styles from './styles.module.css';
 
 // A floating element stone that follows the daily accent colour: nature (green), sun (orange),
 // water (blue) and shadow (violet). All four are rendered and CSS shows the one matching
 // html[data-accent], so there is no flash and nothing depends on the date at build time.
+// Click (or press Enter on) the stone and it spins and releases its element.
 
 const STONES = [
   {
@@ -54,15 +55,19 @@ const STONES = [
     key: 'shadow',
     name: 'Shadow stone',
     colors: {light: '#cdb4ff', base: '#6d3fc4', dark: '#3b1f78', deep: '#170b33', glow: '#a77bff'},
-    // a jagged obsidian shard
-    outline: '66,12 78,44 98,56 86,84 94,104 58,116 30,98 36,76 22,52 48,40',
+    // a rounded obsidian orb: a flat hexagonal face (for the moon) inside a ring of facets
+    outline: '60,23 81.5,28.8 97.2,44.5 103,66 97.2,87.5 81.5,103.2 60,109 38.5,103.2 22.8,87.5 17,66 22.8,44.5 38.5,28.8',
     facets: [
-      ['66,12 78,44 60,64', 'base'], ['66,12 60,64 48,40', 'dark'], ['78,44 98,56 60,64', 'light'],
-      ['48,40 60,64 22,52', 'base'], ['22,52 60,64 36,76', 'dark'], ['98,56 86,84 60,64', 'dark'],
-      ['86,84 94,104 60,64', 'base'], ['36,76 60,64 30,98', 'deep'], ['60,64 94,104 58,116', 'deep'],
-      ['60,64 58,116 30,98', 'dark'],
+      ['60,36 60,23 81.5,28.8', 'base'], ['60,36 81.5,28.8 86,51', 'dark'], ['86,51 81.5,28.8 97.2,44.5', 'base'],
+      ['86,51 97.2,44.5 103,66', 'dark'], ['86,51 103,66 86,81', 'deep'], ['86,81 103,66 97.2,87.5', 'dark'],
+      ['86,81 97.2,87.5 81.5,103.2', 'deep'], ['86,81 81.5,103.2 60,96', 'dark'], ['60,96 81.5,103.2 60,109', 'deep'],
+      ['60,96 60,109 38.5,103.2', 'dark'], ['60,96 38.5,103.2 34,81', 'deep'], ['34,81 38.5,103.2 22.8,87.5', 'dark'],
+      ['34,81 22.8,87.5 17,66', 'base'], ['34,81 17,66 34,51', 'dark'], ['34,51 17,66 22.8,44.5', 'base'],
+      ['34,51 22.8,44.5 38.5,28.8', 'light'], ['34,51 38.5,28.8 60,36', 'base'], ['60,36 38.5,28.8 60,23', 'light'],
+      ['60,36 86,51 86,81 60,96 34,81 34,51', 'dark'],
     ],
-    glyph: 'M66 52 a22 22 0 1 0 10 34 a17 17 0 1 1 -10 -34 Z',
+    // crescent whose bounding box is centred on the orb (60, 66)
+    glyph: 'M63.8 44.3 A22 22 0 1 0 81.7 69.8 A17 17 0 0 1 63.8 44.3 Z',
     particle: 'M-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 Z', // wisps
   },
 ];
@@ -76,42 +81,176 @@ const SPOTS = [
   [92, 12, 0.55, -4.1],
 ];
 
-function Stone({stone}) {
-  const {key, colors, outline, facets, glyph, particle} = stone;
+const around = (n) => Array.from({length: n}, (_, i) => (360 / n) * i);
+
+// A flat spiral arm for the whirlpool (drawn in a squashed group, so it reads as lying on water).
+const spiral = (turn) =>
+  Array.from({length: 40}, (_, i) => {
+    const t = i / 39;
+    const a = turn + t * Math.PI * 2.2;
+    const r = 16 + t * 66;
+    return `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`;
+  }).join(' ');
+const ARMS = [0, 1, 2, 3].map((i) => spiral((Math.PI / 2) * i));
+
+/** Particles thrown out (or pulled in) around the stone. */
+function Swarm({count, d, fill, className}) {
   return (
-    <svg className={clsx(styles.stone, styles[key])} viewBox="0 0 120 150" style={{'--glow': colors.glow}}>
+    <g transform="translate(60 66)">
+      <g className={styles.swirl}>
+        {around(count).map((angle, i) => (
+          <g key={angle} transform={`rotate(${angle})`}>
+            <path className={className} d={d} fill={fill} style={{animationDelay: `${(i % 4) * 0.09}s`}} />
+          </g>
+        ))}
+      </g>
+    </g>
+  );
+}
+
+// What each element releases. `back` is drawn behind the stone, `front` over it.
+function power(stone) {
+  const {key, colors, particle} = stone;
+  const {glow, light, base, deep} = colors;
+  if (key === 'water') {
+    return {
+      back: (
+        <g transform="translate(60 80) scale(1 0.42)">
+          <g className={styles.whirl}>
+            {ARMS.map((d, i) => (
+              <path key={d} d={d} fill="none" stroke={i % 2 ? glow : base} strokeWidth={i % 2 ? 4 : 7} strokeLinecap="round" />
+            ))}
+          </g>
+        </g>
+      ),
+      front: (
+        <>
+          <g transform="translate(60 88) scale(1 0.34)">
+            {[48, 66].map((r, i) => (
+              <path key={r} className={styles.current} d={`M${-r} 0 A${r} ${r} 0 0 0 ${r} 0`} fill="none" stroke={i ? glow : light} strokeWidth={i ? 5 : 7} strokeLinecap="round" pathLength="1" style={{animationDelay: `${i * 0.15}s`}} />
+            ))}
+          </g>
+          <Swarm count={12} d={particle} fill={glow} className={styles.fling} />
+        </>
+      ),
+    };
+  }
+  if (key === 'sun') {
+    return {
+      back: (
+        <g transform="translate(60 66)">
+          <g className={styles.flare}>
+            {around(16).map((a, i) => (
+              <path key={a} transform={`rotate(${a})`} d={i % 2 ? 'M46 -2.5 L70 0 L46 2.5 Z' : 'M46 -4.5 L94 0 L46 4.5 Z'} fill={i % 2 ? light : glow} />
+            ))}
+          </g>
+        </g>
+      ),
+      front: <Swarm count={18} d="M0 -3.5 L5 0 L0 3.5 L-5 0 Z" fill={light} className={styles.fling} />,
+    };
+  }
+  if (key === 'nature') {
+    return {
+      back: (
+        <g transform="translate(60 66)">
+          <g className={styles.vines}>
+            {[58, 74].map((r, i) => (
+              <circle key={r} r={r} fill="none" stroke={i ? base : glow} strokeWidth={i ? 2 : 3.5} strokeLinecap="round" strokeDasharray={i ? '26 20' : '60 31'} />
+            ))}
+          </g>
+        </g>
+      ),
+      front: (
+        <>
+          <Swarm count={14} d={particle} fill={glow} className={styles.fling} />
+          <Swarm count={9} d={particle} fill={base} className={styles.flingSlow} />
+        </>
+      ),
+    };
+  }
+  return {
+    back: (
+      <g transform="translate(60 66)">
+        <circle className={styles.voidDisc} r="74" fill={`url(#pk-void-${key})`} />
+        <g className={styles.vortex}>
+          {[54, 66, 80].map((r, i) => (
+            <circle key={r} r={r} fill="none" stroke={[glow, base, deep][i]} strokeWidth={5 - i} strokeLinecap="round" strokeDasharray={`${r * 1.4} ${r * 0.7}`} transform={`rotate(${i * 110})`} />
+          ))}
+        </g>
+      </g>
+    ),
+    front: <Swarm count={16} d={particle} fill={glow} className={styles.pull} />,
+  };
+}
+
+function Stone({stone, burst, casting}) {
+  const {key, colors, outline, facets, glyph, particle} = stone;
+  const fx = casting ? power(stone) : null;
+  return (
+    <svg className={clsx(styles.stone, styles[key], casting && styles.casting)} viewBox="0 0 120 150" style={{'--glow': colors.glow}} aria-hidden="true">
       <defs>
         <radialGradient id={`pk-halo-${key}`}>
           <stop offset="0%" stopColor={colors.glow} stopOpacity="0.55" />
           <stop offset="60%" stopColor={colors.glow} stopOpacity="0.16" />
           <stop offset="100%" stopColor={colors.glow} stopOpacity="0" />
         </radialGradient>
+        <radialGradient id={`pk-void-${key}`}>
+          <stop offset="0%" stopColor={colors.deep} stopOpacity="0.95" />
+          <stop offset="65%" stopColor={colors.dark} stopOpacity="0.55" />
+          <stop offset="100%" stopColor={colors.dark} stopOpacity="0" />
+        </radialGradient>
       </defs>
       <circle className={styles.halo} cx="60" cy="66" r="60" fill={`url(#pk-halo-${key})`} />
       <ellipse className={styles.shadowDisc} cx="60" cy="141" rx="28" ry="4.5" />
+      {fx && <g key={`back-${burst}`}>{fx.back}</g>}
       <g className={styles.float}>
+        {/* re-keyed on every cast so the spin restarts */}
+        <g key={burst} className={clsx(casting && styles.spin)}>
         <polygon points={outline} fill={colors.dark} />
         {facets.map(([points, tone]) => (
           <polygon key={points} points={points} fill={colors[tone]} stroke={colors.light} strokeOpacity="0.28" strokeWidth="0.6" />
         ))}
         <polygon points={outline} fill="none" stroke={colors.light} strokeOpacity="0.65" strokeWidth="1.2" strokeLinejoin="round" />
         <path className={styles.glyph} d={glyph} />
+        </g>
       </g>
       {SPOTS.map(([x, y, scale, delay]) => (
         <g key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(${scale})`}>
           <path className={styles.particle} d={particle} fill={colors.glow} style={{animationDelay: `${delay}s`}} />
         </g>
       ))}
+      {fx && (
+        <g key={`front-${burst}`}>
+          {[0, 0.22].map((delay) => (
+            <circle key={delay} className={styles.shock} cx="60" cy="66" r="44" fill="none" stroke={colors.glow} style={{animationDelay: `${delay}s`}} />
+          ))}
+          {fx.front}
+        </g>
+      )}
     </svg>
   );
 }
 
+const CAST_MS = 2200;
+
 export default function ElementStone({className}) {
+  const [burst, setBurst] = useState(0);
+  const [casting, setCasting] = useState(false);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const cast = () => {
+    setBurst((n) => n + 1);
+    setCasting(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCasting(false), CAST_MS);
+  };
+
   return (
-    <div className={clsx(styles.wrap, className)} aria-hidden="true">
+    <button type="button" className={clsx(styles.wrap, className)} onClick={cast} aria-label="Release the element stone's power" title="Click me">
       {STONES.map((s) => (
-        <Stone key={s.key} stone={s} />
+        <Stone key={s.key} stone={s} burst={burst} casting={casting} />
       ))}
-    </div>
+    </button>
   );
 }
