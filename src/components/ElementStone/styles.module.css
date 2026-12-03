@@ -1,5 +1,5 @@
 .wrap {
-  width: clamp(2.25rem, calc(14vw - 0.75rem), 6.75rem);
+  width: clamp(2.25rem, calc(14vw - 0.75rem), 5.25rem);
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -7,6 +7,12 @@
   cursor: pointer;
   line-height: 0;
   -webkit-tap-highlight-color: transparent;
+}
+/* a phone turned sideways has little height: smaller still */
+@media (orientation: landscape) and (max-height: 500px) {
+  .wrap {
+    width: 4rem;
+  }
 }
 .wrap:focus-visible {
   outline: 2px dashed var(--accent);
