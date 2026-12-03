@@ -1,0 +1,106 @@
+.wrap {
+  width: clamp(2.25rem, calc(14vw - 0.75rem), 6.75rem);
+}
+.stone {
+  animation: appear 1s ease calc(var(--intro, 0s) + 0.9s) both;
+  display: none;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+/* green is the default accent (no attribute on <html>) */
+:global(html:not([data-accent])) .nature,
+:global(html[data-accent='orange']) .sun,
+:global(html[data-accent='blue']) .water,
+:global(html[data-accent='violet']) .shadow {
+  display: block;
+}
+
+.float {
+  animation: float 5.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--glow) 55%, transparent));
+}
+.shadowDisc {
+  fill: #000;
+  opacity: 0.16;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ground 5.5s ease-in-out infinite;
+}
+:global(html[data-theme='dark']) .shadowDisc {
+  opacity: 0.5;
+}
+.halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe 4s ease-in-out infinite;
+}
+.glyph {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+  animation: shimmer 3.2s ease-in-out infinite;
+}
+.particle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* each element moves its own way */
+.nature .particle { animation: drift 6s ease-in-out infinite; }
+.sun .particle { animation: ember 3.6s ease-out infinite; }
+.water .particle { animation: bubble 4.8s ease-in-out infinite; }
+.shadow .particle { animation: wisp 6.5s ease-in-out infinite; filter: blur(1.6px); }
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(14px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+@keyframes ground {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.76); }
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(0.94); opacity: 0.8; }
+  50% { transform: scale(1.07); opacity: 1; }
+}
+@keyframes shimmer {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) rotate(-20deg); }
+  33% { transform: translate(5px, 8px) rotate(25deg); }
+  66% { transform: translate(-4px, 3px) rotate(70deg); }
+}
+@keyframes ember {
+  0% { transform: translateY(14px) scale(0.4); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate(3px, -22px) scale(1); opacity: 0; }
+}
+@keyframes bubble {
+  0%, 100% { transform: translateY(6px); opacity: 0.45; }
+  50% { transform: translateY(-9px); opacity: 1; }
+}
+@keyframes wisp {
+  0%, 100% { transform: translate(0, 0) scale(0.7); opacity: 0.25; }
+  50% { transform: translate(-7px, -11px) scale(1.35); opacity: 0.85; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stone,
+  .float,
+  .shadowDisc,
+  .halo,
+  .glyph,
+  .stone .particle {
+    animation: none;
+  }
+}

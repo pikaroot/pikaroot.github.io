@@ -154,8 +154,22 @@
 
 /* Title: two big lines. "Break" glitches now and then, the second line is the accent
    with a hand-drawn underline. */
-.title {
+.titleRow {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
   margin: 0 0 1.9rem;
+}
+/* floats in the free space right of the greeting; absolute, so it never pushes the layout */
+.titleStone {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  margin-left: clamp(0.15rem, 1.2vw, 1rem);
+  transform: translateY(-52%);
+}
+.title {
+  margin: 0;
   font-size: clamp(2.6rem, 6.2vw, 5rem);
   font-weight: 750;
   line-height: 0.98;

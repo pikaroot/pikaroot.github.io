@@ -8,6 +8,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {usePluginData} from '@docusaurus/useGlobalData';
 import Reveal from '@site/src/components/Reveal';
 import CountUp from '@site/src/components/CountUp';
+import ElementStone from '@site/src/components/ElementStone';
 import {generatePuzzle, getMalaysiaDateKey, msUntilMalaysiaMidnight} from '@site/src/lib/sudoku';
 import projects from '@site/src/data/projects';
 import styles from './index.module.css';
@@ -322,25 +323,28 @@ function Hero({stats, puzzle}) {
       <div className={styles.heroGlow} aria-hidden="true" />
       <div className={styles.heroInner}>
         <div>
-          <Heading as="h1" className={styles.title} aria-label="いらっしゃい (irasshaii)">
-            <span className={styles.line} aria-hidden="true">
-              <span className={styles.underlined}>
-                <span className={styles.wordMask}>
-                  {GREETING.map(([kana, roma], i) => (
-                    <span key={i} className={styles.word} style={{'--i': i * 0.5}}>
-                      <span className={styles.glitch} data-text={kana} lang="ja">
-                        {kana}
+          <div className={styles.titleRow}>
+            <Heading as="h1" className={styles.title} aria-label="いらっしゃい (irasshaii)">
+              <span className={styles.line} aria-hidden="true">
+                <span className={styles.underlined}>
+                  <span className={styles.wordMask}>
+                    {GREETING.map(([kana, roma], i) => (
+                      <span key={i} className={styles.word} style={{'--i': i * 0.5}}>
+                        <span className={styles.glitch} data-text={kana} lang="ja">
+                          {kana}
+                        </span>
+                        <span className={styles.roma}>{roma}</span>
                       </span>
-                      <span className={styles.roma}>{roma}</span>
-                    </span>
-                  ))}
+                    ))}
+                  </span>
+                  <svg className={styles.scribble} viewBox="0 0 340 14" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M3 9 C 60 2, 110 12, 170 6 S 280 10, 337 4" pathLength="1" />
+                  </svg>
                 </span>
-                <svg className={styles.scribble} viewBox="0 0 340 14" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M3 9 C 60 2, 110 12, 170 6 S 280 10, 337 4" pathLength="1" />
-                </svg>
               </span>
-            </span>
-          </Heading>
+            </Heading>
+            <ElementStone className={styles.titleStone} />
+          </div>
 
           {/* The description, as a little terminal session. Real text, typed in by CSS. */}
           <div className={styles.term} role="group" aria-label="About pikaroot">
