@@ -4,11 +4,12 @@ import {STONES} from './stones';
 import {buildStone} from './mesh';
 import {draw, castLength, VIEW} from './scene';
 import {createLayer, SHADERS} from './gl';
+import {play, hush} from './sound';
 import styles from './styles.module.css';
 
 // A floating 3D element stone that follows the daily accent colour: nature (green),
 // sun (orange), water (blue) and shadow (violet). It turns slowly in place; click (or press
-// Enter on) it and it whirls round and releases its element.
+// Enter on) it and it whirls round and releases its element, with a sound to match.
 
 const BY_ACCENT = {orange: 'sun', blue: 'water', violet: 'shadow'};
 const IDLE_SPEED = 0.5; // radians per second
@@ -93,12 +94,13 @@ export default function ElementStone({className}) {
 
     castRef.current = () => {
       castAt = performance.now();
+      if (!motion.matches && SHADERS[stone.key] && layer === undefined) layer = createLayer(layerRef.current);
+      play(stone.key, castLength(stone.key, !motion.matches && !!layer && layer.ready(stone.key)));
       if (motion.matches) {
         render(castAt);
         clearTimeout(timer);
         timer = setTimeout(refresh, castLength(stone.key) * 1000 + 50);
       } else {
-        if (SHADERS[stone.key] && layer === undefined) layer = createLayer(layerRef.current);
         boost = Math.min(boost + IMPULSE, IMPULSE * 1.4);
         schedule();
       }
@@ -125,6 +127,7 @@ export default function ElementStone({className}) {
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
+      hush();
       page.disconnect();
       size.disconnect();
       sight.disconnect();

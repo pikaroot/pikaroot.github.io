@@ -4,10 +4,10 @@ import {unit} from './mesh';
 import {drawVines} from './vines';
 
 export const VIEW = 240; // the canvas covers VIEW x VIEW units, centred on the stone
-export const CAST = 2.2; // seconds a released power lasts
-export const SHADER_CAST = 3.2; // shader water and fire get a little longer
-const VINE_CAST = 4.2; // vines need time to grow, bloom and draw back
-const ECLIPSE_CAST = 4; // the shadow plays in three acts
+export const CAST = 1.9; // seconds a released power lasts
+export const SHADER_CAST = 2.7; // shader water and fire get a little longer
+const VINE_CAST = 3.5; // vines need time to grow, bloom and draw back
+const ECLIPSE_CAST = 3.4; // the shadow plays in three acts
 
 /** how long a release lasts, in seconds */
 export const castLength = (key, shader) => {
