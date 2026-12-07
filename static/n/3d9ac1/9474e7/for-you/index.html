@@ -66,8 +66,8 @@
     <div class="emoji">😳</div>
     <h1>Wait... really?!</h1>
     <div class="choices">
-      <button class="primary yes">Yes, really!</button>
-      <button class="no">No</button>
+      <button class="primary yes">Yes</button>
+      <button id="turncoat">No</button>
     </div>
   </section>
 
@@ -120,7 +120,7 @@ $("#confirm .yes").onclick = () => show("pick");
 // ---------- the "No" button that can't be caught ----------
 const TEASES = ["No", "Are you sure?", "Nice try 😜", "Too slow!", "Think again 🥺", "Nope!", "Just say yes 💕"];
 
-document.querySelectorAll(".no").forEach((no) => {
+document.querySelectorAll("#ask .no").forEach((no) => {
   const yes = no.parentElement.querySelector(".yes");
   let dodges = 0;
 
@@ -172,6 +172,15 @@ document.querySelectorAll(".no").forEach((no) => {
   // keyboard: no sneaking in with Tab + Enter
   no.addEventListener("click", (e) => { e.preventDefault(); dodge(e.clientX, e.clientY); });
 });
+
+// ---------- page 2: "No" turns into a second "Yes" ----------
+const turncoat = $("#turncoat");
+const isYes = () => turncoat.classList.contains("primary");
+const turn = () => { turncoat.textContent = "Yes"; turncoat.classList.add("primary"); };
+
+turncoat.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") turn(); });
+// touch and keyboard have no hover: the first press turns it, the next one counts
+turncoat.onclick = () => (isYes() ? show("pick") : turn());
 
 // ---------- calendar ----------
 const today = new Date();
