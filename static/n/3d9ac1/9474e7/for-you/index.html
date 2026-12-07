@@ -32,6 +32,7 @@
   button:focus-visible { outline: 3px solid #5a1832; outline-offset: 2px; }
   .choices { display: flex; justify-content: center; align-items: center; gap: 20px; min-height: 80px; }
   .yes { transition: transform .2s; }
+  #confirm button { min-width: 96px; }
   .no { white-space: nowrap; touch-action: none; user-select: none; }
   .no.loose { position: fixed; z-index: 10; transition: left .15s, top .15s; box-shadow: 0 4px 12px #0002; }
 
@@ -176,11 +177,14 @@ document.querySelectorAll("#ask .no").forEach((no) => {
 // ---------- page 2: "No" turns into a second "Yes" ----------
 const turncoat = $("#turncoat");
 const isYes = () => turncoat.classList.contains("primary");
-const turn = () => { turncoat.textContent = "Yes"; turncoat.classList.add("primary"); };
+const turn = (yes) => { turncoat.textContent = yes ? "Yes" : "No"; turncoat.classList.toggle("primary", yes); };
 
-turncoat.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") turn(); });
+turncoat.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") turn(true); });
+turncoat.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") turn(false); });
+// on a phone, tapping anywhere else counts as "leaving"
+document.addEventListener("pointerdown", (e) => { if (e.target !== turncoat) turn(false); });
 // touch and keyboard have no hover: the first press turns it, the next one counts
-turncoat.onclick = () => (isYes() ? show("pick") : turn());
+turncoat.onclick = () => (isYes() ? show("pick") : turn(true));
 
 // ---------- calendar ----------
 const today = new Date();
