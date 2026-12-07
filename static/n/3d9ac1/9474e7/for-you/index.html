@@ -123,7 +123,7 @@ const TEASES = ["No", "Are you sure?", "Nice try 😜", "Too slow!", "Think agai
 
 document.querySelectorAll("#ask .no").forEach((no) => {
   const yes = no.parentElement.querySelector(".yes");
-  let dodges = 0;
+  let dodges = 0, landsAt = 0;   // when the current jump finishes
 
   function dodge(px, py) {
     if (!no.classList.contains("loose")) {
@@ -139,6 +139,7 @@ document.querySelectorAll("#ask .no").forEach((no) => {
       no.offsetWidth;             // reflow so the first jump animates
     }
     dodges++;
+    landsAt = performance.now() + 200;   // a bit longer than the .15s CSS slide
     no.textContent = TEASES[dodges % TEASES.length];
     yes.style.transform = `scale(${Math.min(1 + dodges * 0.05, 1.4)})`;
 
@@ -162,6 +163,8 @@ document.querySelectorAll("#ask .no").forEach((no) => {
   // mouse: run away before the cursor arrives
   document.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse" || !no.isConnected || !no.offsetParent && !no.classList.contains("loose")) return;
+    // mid-slide it still looks close to the cursor, which would restart the jump over and over
+    if (performance.now() < landsAt) return;
     const r = no.getBoundingClientRect();
     const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right);
     const dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
