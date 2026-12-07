@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A question for you 💌</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; min-height: 100dvh;
+    display: grid; place-items: center; padding: 16px; overflow-x: hidden;
+    font-family: ui-rounded, "Nunito", "Segoe UI", system-ui, sans-serif;
+    background: linear-gradient(160deg, #ffe3ec, #ffc2d4); color: #5a1832;
+  }
+  .card {
+    width: 100%; max-width: 420px; padding: 32px 22px; text-align: center;
+    background: #fff; border-radius: 24px; box-shadow: 0 16px 40px #b0305a33;
+  }
+  .page { display: none; }
+  .page.active { display: block; animation: pop .4s ease; }
+  @keyframes pop { from { opacity: 0; transform: scale(.92); } }
+  .emoji { font-size: 64px; margin-bottom: 12px; }
+  h1 { font-size: 1.6rem; line-height: 1.3; margin-bottom: 20px; }
+  p { margin-bottom: 14px; line-height: 1.5; }
+  button {
+    font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 999px;
+    padding: 12px 28px; background: #f3e4e9; color: #5a1832;
+  }
+  button.primary { background: #e0245e; color: #fff; }
+  button:disabled { opacity: .35; cursor: default; }
+  button:focus-visible { outline: 3px solid #5a1832; outline-offset: 2px; }
+  .choices { display: flex; justify-content: center; align-items: center; gap: 20px; min-height: 80px; }
+  .yes { transition: transform .2s; }
+  .no { white-space: nowrap; touch-action: none; user-select: none; }
+  .no.loose { position: fixed; z-index: 10; transition: left .15s, top .15s; box-shadow: 0 4px 12px #0002; }
+
+  .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .cal-head button { padding: 6px 16px; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 18px; }
+  .grid span { font-size: .75rem; opacity: .6; padding: 4px 0; }
+  .grid button { padding: 0; aspect-ratio: 1; background: transparent; font-weight: 500; }
+  .grid button:not(:disabled):hover { background: #ffe3ec; }
+  .times { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 20px; }
+  .times button { padding: 8px 14px; font-size: .9rem; }
+  .grid button.selected, .times button.selected { background: #e0245e; color: #fff; }
+  .when { font-size: 1.25rem; font-weight: 800; color: #e0245e; }
+  .heart { position: fixed; top: -40px; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .heart { display: none; } .page.active { animation: none; } }
+</style>
+</head>
+<body>
+<main class="card">
+
+  <section class="page active" id="ask">
+    <div class="emoji">🥺👉👈</div>
+    <h1 id="askText"></h1>
+    <div class="choices">
+      <button class="primary yes">Yes</button>
+      <button class="no">No</button>
+    </div>
+  </section>
+
+  <section class="page" id="confirm">
+    <div class="emoji">😳</div>
+    <h1>Wait... really?!</h1>
+    <div class="choices">
+      <button class="primary yes">Yes, really!</button>
+      <button class="no">No</button>
+    </div>
+  </section>
+
+  <section class="page" id="pick">
+    <h1>When are you free? 🗓️</h1>
+    <div class="cal-head">
+      <button id="prev" aria-label="Previous month">‹</button>
+      <strong id="month"></strong>
+      <button id="next" aria-label="Next month">›</button>
+    </div>
+    <div class="grid" id="days"></div>
+    <div class="times" id="times"></div>
+    <button class="primary" id="done" disabled>It's a date 💘</button>
+  </section>
+
+  <section class="page" id="end">
+    <div class="emoji">🥰</div>
+    <h1>I knew you'd say yes!</h1>
+    <p>See you on</p>
+    <p class="when" id="when"></p>
+    <p id="signoff"></p>
+    <button class="primary" id="send">Send me your answer 💌</button>
+    <p id="status" role="status"></p>
+  </section>
+
+</main>
+
+<script>
+// ---------- EDIT THESE ----------
+const CONFIG = {
+  herName: "",      // e.g. "Amy" — leave empty for no name
+  yourName: "",     // e.g. "Sam" — shown on the last page
+  question: "Will you go on a date with me?",
+  times: ["12:00 PM", "3:00 PM", "6:00 PM", "7:00 PM", "8:00 PM"],
+};
+// --------------------------------
+
+const $ = (s) => document.querySelector(s);
+const show = (id) => {
+  document.querySelectorAll(".loose").forEach((b) => b.remove());
+  document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === id));
+};
+
+$("#askText").textContent = CONFIG.herName ? `${CONFIG.herName}, ${CONFIG.question[0].toLowerCase()}${CONFIG.question.slice(1)}` : CONFIG.question;
+$("#signoff").textContent = CONFIG.yourName ? `— ${CONFIG.yourName} ❤️` : "❤️";
+
+$("#ask .yes").onclick = () => show("confirm");
+$("#confirm .yes").onclick = () => show("pick");
+
+// ---------- the "No" button that can't be caught ----------
+const TEASES = ["No", "Are you sure?", "Nice try 😜", "Too slow!", "Think again 🥺", "Nope!", "Just say yes 💕"];
+
+document.querySelectorAll(".no").forEach((no) => {
+  const yes = no.parentElement.querySelector(".yes");
+  let dodges = 0;
+
+  function dodge(px, py) {
+    if (!no.classList.contains("loose")) {
+      const r = no.getBoundingClientRect();
+      // leave an invisible stand-in so "Yes" doesn't jump around
+      const gap = document.createElement("span");
+      gap.style.cssText = `width:${r.width}px;height:${r.height}px`;
+      no.before(gap);
+      no.style.left = r.left + "px";
+      no.style.top = r.top + "px";
+      no.classList.add("loose");
+      document.body.append(no);   // a transformed parent would break position:fixed
+      no.offsetWidth;             // reflow so the first jump animates
+    }
+    dodges++;
+    no.textContent = TEASES[dodges % TEASES.length];
+    yes.style.transform = `scale(${Math.min(1 + dodges * 0.05, 1.4)})`;
+
+    const w = no.offsetWidth, h = no.offsetHeight;
+    const maxX = document.documentElement.clientWidth - w - 8;
+    const maxY = window.innerHeight - h - 8;
+    const y = yes.getBoundingClientRect();
+    let x = 8, t = 8;
+    // pick a spot away from the pointer and not covering "Yes"
+    for (let i = 0; i < 60; i++) {
+      x = 8 + Math.random() * Math.max(0, maxX - 8);
+      t = 8 + Math.random() * Math.max(0, maxY - 8);
+      const farEnough = Math.hypot(x + w / 2 - px, t + h / 2 - py) > 150;
+      const clearOfYes = x + w < y.left - 10 || x > y.right + 10 || t + h < y.top - 10 || t > y.bottom + 10;
+      if (farEnough && clearOfYes) break;
+    }
+    no.style.left = x + "px";
+    no.style.top = t + "px";
+  }
+
+  // mouse: run away before the cursor arrives
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || !no.isConnected || !no.offsetParent && !no.classList.contains("loose")) return;
+    const r = no.getBoundingClientRect();
+    const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right);
+    const dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
+    if (Math.hypot(dx, dy) < 60) dodge(e.clientX, e.clientY);
+  });
+  // touch: jump as soon as a finger lands
+  no.addEventListener("pointerdown", (e) => { e.preventDefault(); dodge(e.clientX, e.clientY); });
+  no.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
+  // keyboard: no sneaking in with Tab + Enter
+  no.addEventListener("click", (e) => { e.preventDefault(); dodge(e.clientX, e.clientY); });
+});
+
+// ---------- calendar ----------
+const today = new Date();
+today.setHours(0, 0, 0, 0);
+const firstMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+let view = new Date(firstMonth), date = null, time = null;
+
+function el(tag, text) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  return e;
+}
+
+function render() {
+  const y = view.getFullYear(), m = view.getMonth();
+  $("#month").textContent = view.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  $("#prev").disabled = view <= firstMonth;
+
+  const days = $("#days");
+  days.replaceChildren(..."Su Mo Tu We Th Fr Sa".split(" ").map((d) => el("span", d)));
+  for (let i = 0; i < new Date(y, m, 1).getDay(); i++) days.append(el("span", ""));
+  for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+    const day = new Date(y, m, d);
+    const b = el("button", d);
+    b.disabled = day < today;
+    if (date && +day === +date) b.className = "selected";
+    b.onclick = () => { date = day; render(); };
+    days.append(b);
+  }
+
+  $("#times").replaceChildren(...CONFIG.times.map((t) => {
+    const b = el("button", t);
+    if (t === time) b.className = "selected";
+    b.onclick = () => { time = t; render(); };
+    return b;
+  }));
+  $("#done").disabled = !(date && time);
+}
+
+$("#prev").onclick = () => { view.setMonth(view.getMonth() - 1); render(); };
+$("#next").onclick = () => { view.setMonth(view.getMonth() + 1); render(); };
+render();
+
+// ---------- finale ----------
+const niceDate = () => date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+
+$("#done").onclick = () => {
+  $("#when").textContent = `${niceDate()} at ${time}`;
+  show("end");
+  for (let i = 0; i < 40; i++) {
+    const h = el("span", ["💖", "💕", "🌹", "✨"][i % 4]);
+    h.className = "heart";
+    h.style.cssText = `left:${Math.random() * 95}vw;font-size:${16 + Math.random() * 20}px;` +
+      `animation-duration:${2.5 + Math.random() * 2.5}s;animation-delay:${Math.random() * 1.5}s`;
+    h.onanimationend = () => h.remove();
+    document.body.append(h);
+  }
+};
+
+// There is no server: she sends the answer back through her own chat app.
+$("#send").onclick = async () => {
+  const text = `Yes! 💕 See you on ${niceDate()} at ${time}.`;
+  try {
+    if (navigator.share) await navigator.share({ text });
+    else {
+      await navigator.clipboard.writeText(text);
+      $("#status").textContent = "Copied! Now paste it to me 😊";
+    }
+  } catch (err) {
+    if (err.name !== "AbortError") $("#status").textContent = `Screenshot this and send it to me: ${text}`;
+  }
+};
+</script>
+</body>
+</html>
